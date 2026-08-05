@@ -1,0 +1,181 @@
+#include<bits/stdc++.h>
+using namespace std;
+// 0 - Record slot is empty
+// 1 - This slot is empty but record is present in next probes on this hash value
+// 2 - Slot is full
+struct record{
+int status ;
+string Name;
+int phNumber[7];
+string address;
+};
+  record T1[20];
+  record T2[20];
+  record T3[20];
+  record T4[20];
+  record T5[20];
+  record T6[20];
+  record T7[20];
+  record T8[20];
+  record T9[20];
+  record *DB[] = {T1,T2,T3,T4,T5,T6,T7,T8,T9};
+
+
+  int convertToNumber(int arr[]){
+  int temp = 0;
+  for(int i = 0; i < 6; i++){
+    temp = temp*10+arr[i];
+  }
+  return temp;
+}
+
+
+int check(record arr[],int tphnumber[]){
+  int ind = convertToNumber(tphnumber+1)%20;
+  int x = ind;
+  int ans = -1;
+  bool k = 0;
+  for(int i = 0; i < 20; i++){
+    ind = (x+i)%20;
+    //Stoping when all the phone numbers are checked that are unique or not and ind is already found
+    if(arr[ind].status == 0 && k){
+      break;
+    }
+    //Checking if Phone Numbers are equal or not
+    bool t = 1;
+    for(int j = 0; j < 7; j++){
+      if(tphnumber[j] != arr[ind].phNumber[j]){
+        t = 0;
+      }
+    }
+    if(t){
+      cout<<"Entered Phone Number already exists";
+      return -2;
+    }
+
+    else if((arr[ind].status == 0 || arr[ind].status == 1) && !k){
+      ans = ind;
+      k = 1;
+    }
+  }
+  return ans;
+}
+
+
+
+void insert(){
+  string tname;
+  int tphnumber[9];
+  string taddress;
+  cout<<"Enter Name "<<endl;
+  cin>>tname;
+  cout<<"Enter Phone number"<<endl;
+  for(int i = 0; i < 7; i++){
+    cin>>tphnumber[i];
+    if(tphnumber[0] == 0 ){
+      cout<<"Invalid Input";
+      return;
+    }
+  }
+  cout<<"Enter Adress"<<endl;
+  getline(cin,taddress);
+  record *table = DB[tphnumber[0]-1];
+  int finalind = check(table,tphnumber);
+  if(finalind == -2){
+  return ;
+  }
+  else if(finalind == -1){
+    cout<<"All the slots of Table "<<tphnumber[0]<<" are full"<<endl;
+    return ;
+  }
+  table[finalind].status = 2;
+  table[finalind].Name = tname;
+  for(int i = 0; i < 7; i++) {
+    table[finalind].phNumber[i] = tphnumber[i];
+  }
+  table[finalind].address = taddress;
+  cout<<"Values are inserted successufully"<<endl;
+}
+
+
+void dlt(){
+    int tphnumber[7];
+    cout << "Enter Phone number whose record you want to delete" << endl;
+    for(int i = 0; i < 7; i++){
+        cin >> tphnumber[i];
+    }
+
+    int tableIndex = tphnumber[0] - 1;
+    int x = convertToNumber(tphnumber + 1) % 20;
+
+    for(int i = 0; i < 20; i++){
+        int ind = (x + i) % 20;
+
+        if(DB[tableIndex][ind].status == 0){
+            // Truly empty — record not found
+            cout << "Record not found" << endl;
+            return;
+        }
+
+        if(DB[tableIndex][ind].status == 1){
+            // Tombstone — skip and continue probing
+            continue;
+        }
+
+        if(DB[tableIndex][ind].status == 2){
+            // Occupied — check if it matches
+            bool match = true;
+            for(int j = 0; j < 7; j++){
+                if(tphnumber[j] != DB[tableIndex][ind].phNumber[j]){
+                    match = false;
+                    break;
+                }
+            }
+            if(match){
+                DB[tableIndex][ind].status = 1; // Mark as tombstone ✅
+                cout << "Record deleted successfully" << endl;
+                return;
+            }
+        }
+    }
+
+    cout << "Phone Number doesn't exist in directory" << endl;
+}
+
+
+void modify(){
+
+}
+
+
+int main(){
+  while(true){ 
+    int choice; cout<<"Welcome to Telephone Directory , Please select numbers according to the operations you want to perform"<<endl; 
+    cout<<"Press 1 for Insert"<<endl; 
+    cout<<"Press 2 for Delete"<<endl; 
+    cout<<"Press 3 for modification"<<endl; 
+    cout<<"Press 4 if you want to exit"<<endl; 
+    cin>>choice;
+    switch(choice){
+
+      case 1:
+        insert();
+        break;
+
+      case 2:
+        dlt();
+        break;
+      
+      case 3: 
+        modify();
+        break;
+
+      case 4: 
+        return 0;
+
+      default :
+        cout<<"Invalid Choice";
+        break;
+    };
+  }
+}
