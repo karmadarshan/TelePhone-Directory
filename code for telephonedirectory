@@ -1,4 +1,6 @@
 #include<bits/stdc++.h>
+#include <fstream>
+#include <sstream>
 using namespace std;
 // 0 - Record slot is empty
 // 1 - This slot is empty but record is present in next probes on this hash value
@@ -19,6 +21,41 @@ string address;
   record T8[20];
   record T9[20];
   record *DB[] = {T1,T2,T3,T4,T5,T6,T7,T8,T9};
+
+
+void print()
+{
+    for(int i = 0; i < 9; i++)
+    {
+        cout << "\nTable " << i + 1 << endl;
+
+        for(int j = 0; j < 20; j++)
+        {
+            cout<<j<<": ";
+
+            if(DB[i][j].status == 0)
+            {
+                cout<<"Empty"<<endl;
+            }
+            else if(DB[i][j].status == 1)
+            {
+                cout<<"Deleted"<<endl;
+            }
+            else
+            {
+                cout<<"Name = "<<DB[i][j].Name<<", ";
+
+                cout<<"Phone = ";
+                for(int k = 0; k < 7; k++)
+                {
+                    cout<<DB[i][j].phNumber[k];
+                }
+
+                cout<<", Address = "<<DB[i][j].address<<endl;
+            }
+        }
+    }
+}
 
 
   int convertToNumber(const int arr[]){
@@ -53,7 +90,6 @@ int check(const record arr[],const int tphnumber[]){
       }
     }
     if(t){
-      cout<<"Entered Phone Number already exists";
       return -2;
     }
   }
@@ -73,12 +109,12 @@ int insert(const string &tname,const int tphnumber[],const string &taddress){
   int finalind = check(table,tphnumber);
   if(finalind == -2){
     // -2 -> If entered phone number already exist;
-  cout<<"Entered phone number already exists"<<endl;
-  return -1;
+  cout<<"Entered phone number already exists "<<endl;
+  return -2;
   }
   else if(finalind == -1){
     cout<<"All the slots of Table "<<tphnumber[0]<<" are full"<<endl;
-    return -2;
+    return -1;
   }
   table[finalind].status = 2;
   table[finalind].Name = tname;
@@ -127,6 +163,7 @@ int dlt(const int tphnumber[]){
     }
 
     cout << "Phone Number doesn't exist in directory" << endl;
+    return -1;
 }
 
 
@@ -164,163 +201,435 @@ int search(const int tphnumber[]){
     return -1;
   }
 
-void modify(){
-  int n;
-  cout<<"Please insert number based on modifications you want to perform"<<endl;
-  cout<<"1 for For modifying address only"<<endl;
-  cout<<"2 for Changing first digit of phone number along with new address"<<endl;
-  cout<<"3 for Changing new phone number but first digit is same"<<endl;
-  cin>>n;
-  switch(n){
+void modifyAddress(int exphnumber[], string nwaddress)
+{
+    int ind = search(exphnumber);
 
-    case 1:{
-        int exphnumber[7];
-        string nwaddress;
-        cout<<"Enter Phone number"<<endl;
-        for(int i = 0; i < 7; i++){
-          cin>>exphnumber[i];
-        }
-        if(exphnumber[0] == 0 ){
-            cout<<"Invalid Input";
-            break;
-          }
-        cout<<"Enter Adress"<<endl;
-        cin.ignore();
-        getline(cin,nwaddress);
-        int ind = search(exphnumber);
-        if(ind == -1){ cout<<"Phone Number entered doesn't exist"<<endl;}
-        DB[exphnumber[0]-1][ind].address = nwaddress;
+    if(ind == -1)
+    {
+        cout << "Phone Number entered doesn't exist" << endl;
+        return;
     }
 
+    DB[exphnumber[0]-1][ind].address = nwaddress;
 
-    case 2:{
-        int exphnumber[7];
-        int nwphnumber[7];
-        string nwaddress;
-        cout<<"Enter existing Phone number"<<endl;
-        for(int i = 0; i < 7; i++){
-          cin>>exphnumber[i];
-        }
-        if(exphnumber[0] == 0 ){
-            cout<<"Invalid Input";
-            break;
-          }
-        cout<<"Enter new Phone number (First number is zero )"<<endl;
-        for(int i = 0; i < 7; i++){
-          cin>>nwphnumber[i];
-        }
-        if(nwphnumber[0] == 0 ){
-            cout<<"Invalid Input (First number is zero )";
-            break;
-          }
-        cout<<"Enter Adress"<<endl;
-        cin.ignore();
-        getline(cin,nwaddress);
-        int ind = search(exphnumber);
-        if(ind == -1){ cout<<"Phone Number entered doesn't exist"<<endl;}
-        string name = DB[exphnumber[0]-1][ind].Name;
-        int t = insert(name,nwphnumber,nwaddress);
-        if(t == 1){
-          int k = dlt(exphnumber);
-          if(k == 1){
-            cout<<"Modification is successful"<<endl;
-          }
-        }
-        else if(t == -1){
-          cout<<"Entered Phone Number already exists"<<endl;
-        }
-        else{
-          cout<<"No slot is present in new table for insertion of phone number"<<endl;
-        }
+    cout << "Modification is successful" << endl;
+}
+
+
+void modifyNewTable(int exphnumber[], int nwphnumber[], string nwaddress)
+{
+    if(exphnumber[0] == 0 || nwphnumber[0] == 0)
+    {
+        cout << "Invalid Input" << endl;
+        return;
     }
-    case 3: {
-      int exphnumber[7];
-        int nwphnumber[7];
-        string nwaddress;
-        cout<<"Enter existing Phone number"<<endl;
-        for(int i = 0; i < 7; i++){
-          cin>>exphnumber[i];
-        }
-        if(exphnumber[0] == 0 ){
-            cout<<"Invalid Input";
-            break;
-          }
-        cout<<"Enter new Phone number (First number is zero )"<<endl;
-        for(int i = 0; i < 7; i++){
-          cin>>nwphnumber[i];
-        }
-        if(nwphnumber[0] == 0 ){
-            cout<<"Invalid Input (First number is zero )";
-            break;
-          }
-        cout<<"Enter Adress"<<endl;
-        cin.ignore();
-        getline(cin,nwaddress);
-        int ind = search(exphnumber);
-        if(ind == -1){ cout<<"Phone Number entered doesn't exist"<<endl;}
-        string name = DB[exphnumber[0]-1][ind].Name;
+
+    int ind = search(exphnumber);
+
+    if(ind == -1)
+    {
+        cout << "Phone Number entered doesn't exist" << endl;
+        return;
+    }
+
+    string name = DB[exphnumber[0]-1][ind].Name;
+
+    int t = insert(name, nwphnumber, nwaddress);
+
+    if(t == 1)
+    {
         int k = dlt(exphnumber);
-        int t = insert(name,nwphnumber,nwaddress);
-        if(t == 1){
-          cout<<"Modification is successful"<<endl;
+
+        if(k == 1)
+        {
+            cout << "Modification is successful" << endl;
         }
     }
-  }
+    else if(t == -2)
+{
+    return;
+}
+    else
+    {
+        cout << "No slot is present in new table for insertion of phone number" << endl;
+    }
+}
+
+
+void modifySameTable(int exphnumber[], int nwphnumber[], string nwaddress)
+{
+    if(exphnumber[0] == 0 || nwphnumber[0] == 0)
+    {
+        cout << "Invalid Input" << endl;
+        return;
+    }
+
+    if(exphnumber[0] != nwphnumber[0])
+    {
+        cout << "First digit of old and new phone number must be same" << endl;
+        return;
+    }
+
+    int ind = search(exphnumber);
+
+    if(ind == -1)
+    {
+        cout << "Phone Number entered doesn't exist" << endl;
+        return;
+    }
+
+    string name = DB[exphnumber[0]-1][ind].Name;
+
+    record *table = DB[exphnumber[0]-1];
+
+    int chk = check(table, nwphnumber);
+
+if(chk == -2)
+{
+    cout << "New Phone number already exist in Directory" << endl;
+    return;
+}
+
+dlt(exphnumber);
+
+int t = insert(name, nwphnumber, nwaddress);
+
+if(t == 1)
+{
+    cout << "Modification is successful" << endl;
+}
 }
 
 
 int main(){
-  while(true){ 
-    int choice; cout<<"Welcome to Telephone Directory , Please select numbers according to the operations you want to perform"<<endl; 
-    cout<<"Press 1 for Insert"<<endl; 
-    cout<<"Press 2 for Delete"<<endl; 
-    cout<<"Press 3 for modification"<<endl; 
-    cout<<"Press 4 if you want to exit"<<endl; 
-    cin>>choice;
-    switch(choice){
 
-      case 1:
-        {
-        string tname;
-        int tphnumber[7];
-        string taddress;
-        cout<<"Enter Name "<<endl;
-        cin>>tname;
-        cout<<"Enter Phone number"<<endl;
-        for(int i = 0; i < 7; i++){
-          cin>>tphnumber[i];
+    ifstream file("input.txt");
+    ofstream output("output.txt");
+
+    if(!file){
+        cout << "Unable to open input.txt" << endl;
+        return 1;
+    }
+
+    if(!output){
+        cout << "Unable to create output.txt" << endl;
+        return 1;
+    }
+
+    // Send all cout output to output.txt
+    streambuf *oldCout = cout.rdbuf(output.rdbuf());
+
+    string line;
+
+    while(getline(file, line)){
+
+        if(line.empty()){
+            continue;
         }
-        if(tphnumber[0] == 0 ){
-            cout<<"Invalid Input";
-            break;
-          }
-        cout<<"Enter Adress"<<endl;
-        cin.ignore();
-        getline(cin,taddress);
-        insert(tname,tphnumber, taddress);
-        break;}
 
-      case 2:
+        stringstream ss(line);
+
+        string operation;
+        ss >> operation;
+
+
+
+        // ---------------- INSERT ----------------
+        if(operation == "Insert"){
+
+            string name;
+            string phone;
+            string address;
+
+            ss >> name >> phone;
+            getline(ss, address);
+
+            // Remove extra space before address
+            if(!address.empty() && address[0] == ' ')
+            {
+                address.erase(0, 1);
+            }
+
+            if(phone.length() != 7){
+                cout << "Invalid phone number: " << phone << endl;
+                continue;
+            }
+
+            bool valid = true;
+
+            for(char c : phone)
+            {
+                if(!isdigit(c))
+                {
+                    valid = false;
+                    break;
+                }
+            }
+
+            if(!valid)
+            {
+                cout << "Invalid phone number: " << phone << endl;
+                continue;
+            }
+
+            int tphnumber[7];
+
+            for(int i = 0; i < 7; i++){
+                tphnumber[i] = phone[i] - '0';
+            }
+
+                        if(tphnumber[0] == 0){
+                            cout << "Invalid phone number: " << phone << endl;
+                            continue;
+                        }
+
+                        cout << "\nCommand: " << line << endl;
+
+                        insert(name, tphnumber, address);
+                    }
+
+
+
+                // ---------------- DELETE ----------------
+            else if(operation == "Delete"){
+
+                        string phone;
+
+                        ss >> phone;
+
+                        if(phone.length() != 7){
+            cout << "Invalid phone number: " << phone << endl;
+            continue;
+        }
+
+        bool valid = true;
+
+        for(char c : phone)
         {
-          int tphnumber[7];
-          cout << "Enter Phone number whose record you want to delete" << endl;
-          for(int i = 0; i < 7; i++){
-              cin >> tphnumber[i];
-          }
-              dlt(tphnumber);
-              break;
-      }
-      
-      case 3: 
-        modify();
-        break;
+            if(!isdigit(c))
+            {
+                valid = false;
+                break;
+            }
+        }
 
-      case 4: 
-        return 0;
+        if(!valid || phone[0] == '0')
+        {
+            cout << "Invalid phone number: " << phone << endl;
+            continue;
+        }
 
-      default :
-        cout<<"Invalid Choice";
-        break;
-    };
-  }
+        int tphnumber[7];
+
+        for(int i = 0; i < 7; i++){
+            tphnumber[i] = phone[i] - '0';
+        }
+
+        cout << "\nCommand: " << line << endl;
+
+        dlt(tphnumber);
+                    }
+
+
+
+                    // ---------------- MODIFY ----------------
+            else if(operation == "Modify")
+                    {
+                        string oldphone;
+                        string newphone;
+                        string address;
+
+                        ss >> oldphone;
+
+                        string remaining;
+                        getline(ss, remaining);
+
+                        // Remove leading space
+                        if(!remaining.empty() && remaining[0] == ' ')
+                        {
+                            remaining.erase(0, 1);
+                        }
+
+                        stringstream tempSS(remaining);
+
+                        string firstPart;
+                        tempSS >> firstPart;
+
+                        // Check whether a new phone number is provided
+                        bool hasNewPhone = true;
+
+                        if(firstPart.length() != 7)
+                        {
+                            hasNewPhone = false;
+                        }
+                        else
+                        {
+                            for(char c : firstPart)
+                            {
+                                if(!isdigit(c))
+                                {
+                                    hasNewPhone = false;
+                                    break;
+                                }
+                            }
+                        }
+
+                        // ---------------- TYPE 1 ----------------
+                        // Modify oldphone New Address
+
+                        if(!hasNewPhone)
+                        {
+                            address = firstPart;
+
+                            string tempAddress;
+                            getline(tempSS, tempAddress);
+
+                            if(!tempAddress.empty())
+                            {
+                                address += tempAddress;
+                            }
+
+                            if(oldphone.length() != 7)
+                            {
+                                cout << "Invalid phone number: " << oldphone << endl;
+                                continue;
+                            }
+
+                            bool valid = true;
+
+                            for(char c : oldphone)
+                            {
+                                if(!isdigit(c))
+                                {
+                                    valid = false;
+                                    break;
+                                }
+                            }
+
+                            if(!valid)
+                            {
+                                cout << "Invalid phone number: " << oldphone << endl;
+                                continue;
+                            }
+
+                            int exphnumber[7];
+
+                            for(int i = 0; i < 7; i++)
+                            {
+                                exphnumber[i] = oldphone[i] - '0';
+                            }
+
+                            if(exphnumber[0] == 0)
+                            {
+                                cout << "Invalid phone number: " << oldphone << endl;
+                                continue;
+                            }
+
+                            cout << "\nCommand: " << line << endl;
+
+                            modifyAddress(exphnumber, address);
+                        }
+
+                        // ---------------- TYPE 2 / TYPE 3 ----------------
+                        // Modify oldphone newphone New Address
+
+                        else
+                        {
+                            newphone = firstPart;
+
+                            getline(tempSS, address);
+
+                            if(!address.empty() && address[0] == ' ')
+                            {
+                                address.erase(0, 1);
+                            }
+
+                            if(oldphone.length() != 7 || newphone.length() != 7)
+                            {
+                                cout << "Invalid phone number" << endl;
+                                continue;
+                            }
+
+                            bool valid = true;
+
+                            for(char c : oldphone)
+                            {
+                                if(!isdigit(c))
+                                {
+                                    valid = false;
+                                    break;
+                                }
+                            }
+
+                            for(char c : newphone)
+                            {
+                                if(!isdigit(c))
+                                {
+                                    valid = false;
+                                    break;
+                                }
+                            }
+
+                            if(!valid)
+                            {
+                                cout << "Invalid phone number" << endl;
+                                continue;
+                            }
+
+                            int exphnumber[7];
+                            int nwphnumber[7];
+
+                            for(int i = 0; i < 7; i++)
+                            {
+                                exphnumber[i] = oldphone[i] - '0';
+                                nwphnumber[i] = newphone[i] - '0';
+                            }
+
+                            if(exphnumber[0] == 0 || nwphnumber[0] == 0)
+                            {
+                                cout << "Invalid phone number" << endl;
+                                continue;
+                            }
+
+                            cout << "\nCommand: " << line << endl;
+
+                            // First digit changed -> Type 2
+                            if(exphnumber[0] != nwphnumber[0])
+                            {
+                                modifyNewTable(exphnumber, nwphnumber, address);
+                            }
+
+                            // First digit same -> Type 3
+                            else
+                            {
+                                modifySameTable(exphnumber, nwphnumber, address);
+                            }
+                        }
+                    }
+
+
+                            // Print
+                            else if(operation == "Print"){
+
+                                cout << "\n\n" << endl;
+                                cout << "             CURRENT TABLES\n\n" << endl;
+
+                                print();
+                            }
+
+                            //Invalid command 
+                            else{
+
+                                cout << "Invalid operation: " << operation << endl;
+                            }
+                        }
+
+                        // Restore normal cout
+                        cout.rdbuf(oldCout);
+
+                        file.close();
+                        output.close();
+
+                        return 0;
 }
